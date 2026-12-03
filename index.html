@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- To adapt this page to another business: edit the CONFIG object at the
+       top of app.js, then change this <title> and the meta description. -->
+  <title>Willow Café — contact, bookings and quotes</title>
+  <meta name="description" content="Send Willow Café a question, a booking request or a quote ask. Every message goes straight to the owner's Telegram and gets a same-day reply by phone.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<main class="page">
+
+  <header class="hero">
+    <p class="hero-kicker" id="hero-business">Willow Café</p>
+    <h1>Questions? Get an answer today.</h1>
+    <p class="hero-tagline" id="hero-tagline">Coffee, brunch and cake in Maple Hollow. Send a message and we will call you back.</p>
+  </header>
+
+  <section class="card" id="form-card" aria-label="Contact form">
+    <form id="contact-form" novalidate>
+
+      <div class="field">
+        <label for="f-name">Name <span class="req">(required)</span></label>
+        <input type="text" id="f-name" name="name" autocomplete="name" aria-describedby="e-name">
+        <p class="field-error" id="e-name" hidden></p>
+      </div>
+
+      <div class="field">
+        <label for="f-phone">Phone <span class="req">(required)</span></label>
+        <input type="tel" id="f-phone" name="phone" autocomplete="tel" inputmode="tel" placeholder="+1 555 010 0000" aria-describedby="e-phone">
+        <p class="field-error" id="e-phone" hidden></p>
+      </div>
+
+      <div class="field">
+        <label for="f-email">Email <span class="req">(optional)</span></label>
+        <input type="email" id="f-email" name="email" autocomplete="email" aria-describedby="e-email">
+        <p class="field-error" id="e-email" hidden></p>
+      </div>
+
+      <div class="field">
+        <label for="f-topic">Topic <span class="req">(required)</span></label>
+        <select id="f-topic" name="topic" aria-describedby="e-topic">
+          <option value="">Choose a topic…</option>
+          <option>General question</option>
+          <option>Book an appointment</option>
+          <option>Ask for a quote</option>
+          <option>Feedback</option>
+        </select>
+        <p class="field-error" id="e-topic" hidden></p>
+      </div>
+
+      <div class="field">
+        <label for="f-message">Message <span class="req">(required)</span></label>
+        <textarea id="f-message" name="message" rows="5" placeholder="Tell us what you need — at least 10 characters." aria-describedby="e-message"></textarea>
+        <p class="field-error" id="e-message" hidden></p>
+      </div>
+
+      <div class="field">
+        <label for="f-photo">Photo <span class="req">(optional)</span></label>
+        <p class="field-hint">One image, up to 10 MB — for example a photo of the thing to repair or quote.</p>
+        <input type="file" id="f-photo" name="photo" accept="image/*" aria-describedby="e-photo">
+        <p class="file-name" id="photo-file-name" hidden></p>
+        <p class="field-error" id="e-photo" hidden></p>
+      </div>
+
+      <!-- Honeypot: hidden from people with CSS, tempting for naive bots.
+           Real visitors leave it empty. Do not replace it with type="hidden". -->
+      <div class="honeypot" aria-hidden="true">
+        <label for="f-website">Website</label>
+        <input type="text" id="f-website" name="website" tabindex="-1" autocomplete="off">
+      </div>
+
+      <div class="form-status" id="form-status" role="alert" hidden></div>
+
+      <button type="submit" class="btn" id="submit-btn">Send message</button>
+      <p class="privacy-note">No account, no cookies, no tracking. Your message goes straight to the owner's Telegram.</p>
+    </form>
+  </section>
+
+  <section class="card success" id="success-card" hidden aria-label="Message sent">
+    <div class="success-check" aria-hidden="true"></div>
+    <h2 id="success-title" tabindex="-1">Message sent</h2>
+    <p class="success-body" id="success-body">Thank you — the owner has your message and usually replies by phone the same day.</p>
+    <dl class="success-summary">
+      <div><dt>Name</dt><dd id="sent-name"></dd></div>
+      <div><dt>Topic</dt><dd id="sent-topic"></dd></div>
+      <div><dt>Message</dt><dd id="sent-message"></dd></div>
+      <div id="sent-photo-row" hidden><dt>Photo</dt><dd id="sent-photo"></dd></div>
+      <div><dt>Reference</dt><dd class="reference" id="sent-reference"></dd></div>
+    </dl>
+    <div class="demo-note" id="demo-note" hidden>
+      <p id="demo-note-text"><strong>Demo mode — nothing was sent.</strong> Set up the Worker (see README) to receive real messages.</p>
+      <p id="demo-preview-label">Message text that would have been sent to Telegram:</p>
+      <pre id="demo-preview"></pre>
+    </div>
+    <button type="button" class="btn btn-secondary" id="send-another">Send another message</button>
+  </section>
+
+  <section class="how" aria-label="How it works">
+    <h2>How it works</h2>
+    <ol>
+      <li><strong>You send the form.</strong> It takes under a minute, and no account is needed.</li>
+      <li><strong>The owner gets a Telegram message</strong> with your topic, name, phone and message.</li>
+      <li><strong>The owner replies by phone.</strong> Most questions get an answer the same day.</li>
+    </ol>
+  </section>
+
+  <footer class="footer">
+    <h2 id="footer-business">Willow Café</h2>
+    <ul>
+      <li>Phone: <a id="footer-phone" href="tel:+10000000000">+1 (000) 000-0000</a></li>
+      <li>Email: <a id="footer-email" href="mailto:hello@example.com">hello@example.com</a></li>
+      <li id="footer-address">1 Market Square, Maple Hollow</li>
+      <li id="footer-hours">Open Tue–Sun, 8:00–16:00</li>
+    </ul>
+    <p class="footer-note">This page is the demo for the open-source <strong>lead-capture-to-telegram</strong> project. Willow Café is fictional; the contact details above are placeholders.</p>
+  </footer>
+
+</main>
+<script src="app.js"></script>
+</body>
+</html>

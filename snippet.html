@@ -1,0 +1,146 @@
+<!-- =====================================================================
+  lead-capture-to-telegram — drop-in contact form. Paste this whole block
+  anywhere between your page's <body> tags; it is self-contained (own CSS
+  and script, no other files needed). Two things to change before launch:
+    1. WORKER_URL — near the top of the <script> below. Paste the URL that
+       `npx wrangler deploy` printed (see the project README).
+    2. The business name in the <h2> heading below ("Willow Café").
+======================================================================= -->
+<section class="lct" id="lct-block">
+  <style>
+    [hidden] { display: none !important; }
+    .lct { max-width: 560px; margin: 0 auto; color: #1f2933; font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; font-size: 16px; line-height: 1.5; }
+    .lct * { box-sizing: border-box; }
+    .lct h2 { margin: 0 0 4px; font-size: 24px; }
+    .lct .lct-tagline { margin: 0 0 16px; color: #52606d; }
+    .lct .lct-field { margin-bottom: 14px; }
+    .lct label { display: block; margin-bottom: 4px; font-weight: 600; font-size: 14px; }
+    .lct .lct-req { color: #52606d; font-weight: 400; font-size: 12px; }
+    .lct input, .lct select, .lct textarea { width: 100%; min-height: 46px; padding: 11px 12px; font: inherit; color: #1f2933; background: #fff; border: 1px solid #cbd2d9; border-radius: 8px; }
+    .lct textarea { min-height: 110px; resize: vertical; }
+    .lct .lct-error { min-height: 1em; margin: 4px 0 0; color: #b00020; font-size: 13px; }
+    .lct .lct-hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+    .lct .lct-btn { width: 100%; min-height: 50px; padding: 13px; font: inherit; font-weight: 700; color: #fff; background: #0f766e; border: 0; border-radius: 8px; cursor: pointer; }
+    .lct .lct-btn:disabled { opacity: .6; cursor: default; }
+    .lct .lct-status { margin: 10px 0 0; color: #b00020; font-size: 14px; }
+    .lct .lct-success { padding: 16px; background: #f0fdfa; border: 1px solid #0f766e; border-radius: 8px; }
+    .lct .lct-success p { margin: 0 0 8px; }
+    .lct .lct-ref { font-weight: 700; letter-spacing: .04em; }
+  </style>
+  <h2>Willow Café — send us a message</h2>
+  <p class="lct-tagline">Questions, bookings and quotes welcome. We reply by phone.</p>
+  <form id="lct-form" novalidate>
+    <div class="lct-field">
+      <label for="lct-name">Name <span class="lct-req">(required)</span></label>
+      <input type="text" id="lct-name" name="name" autocomplete="name">
+      <p class="lct-error" id="lct-e-name"></p>
+    </div>
+    <div class="lct-field">
+      <label for="lct-phone">Phone <span class="lct-req">(required)</span></label>
+      <input type="tel" id="lct-phone" name="phone" autocomplete="tel" inputmode="tel">
+      <p class="lct-error" id="lct-e-phone"></p>
+    </div>
+    <div class="lct-field">
+      <label for="lct-email">Email <span class="lct-req">(optional)</span></label>
+      <input type="email" id="lct-email" name="email" autocomplete="email">
+      <p class="lct-error" id="lct-e-email"></p>
+    </div>
+    <div class="lct-field">
+      <label for="lct-topic">Topic <span class="lct-req">(required)</span></label>
+      <select id="lct-topic" name="topic">
+        <option value="">Choose a topic…</option>
+        <option>General question</option>
+        <option>Book an appointment</option>
+        <option>Ask for a quote</option>
+        <option>Feedback</option>
+      </select>
+      <p class="lct-error" id="lct-e-topic"></p>
+    </div>
+    <div class="lct-field">
+      <label for="lct-message">Message <span class="lct-req">(required)</span></label>
+      <textarea id="lct-message" name="message" rows="4" placeholder="At least 10 characters."></textarea>
+      <p class="lct-error" id="lct-e-message"></p>
+    </div>
+    <div class="lct-field">
+      <label for="lct-photo">Photo <span class="lct-req">(optional, one image up to 10 MB)</span></label>
+      <input type="file" id="lct-photo" name="photo" accept="image/*">
+      <p class="lct-error" id="lct-e-photo"></p>
+    </div>
+    <!-- Honeypot: hidden from people with CSS, tempting for naive bots. -->
+    <div class="lct-hp" aria-hidden="true">
+      <label for="lct-website">Website</label>
+      <input type="text" id="lct-website" name="website" tabindex="-1" autocomplete="off">
+    </div>
+    <button type="submit" class="lct-btn" id="lct-send">Send message</button>
+    <p class="lct-status" id="lct-status" role="status"></p>
+  </form>
+  <div class="lct-success" id="lct-success" hidden>
+    <p><strong>Message sent — thank you.</strong></p>
+    <p>The owner has your message and usually replies by phone the same day.</p>
+    <p>Reference: <span class="lct-ref" id="lct-ref"></span></p>
+  </div>
+  <script>
+    (function () {
+      // 1. Paste your deployed Worker URL between the quotes:
+      var WORKER_URL = "REPLACE-WITH-YOUR-WORKER-URL";
+      // 2. Change the business name in the <h2> heading above.
+      var MAX_PHOTO_BYTES = 10 * 1024 * 1024;
+      function val(id) { return document.getElementById(id); }
+      function show(id, msg) { val(id).textContent = msg; }
+
+      val("lct-form").addEventListener("submit", function (event) {
+        event.preventDefault();
+        var send = val("lct-send");
+        if (send.disabled) return;
+        var name = val("lct-name").value.trim(), phone = val("lct-phone").value.trim(),
+            email = val("lct-email").value.trim(), topic = val("lct-topic").value,
+            message = val("lct-message").value.trim(), photo = val("lct-photo").files[0] || null,
+            honeypot = val("lct-website").value, bad = false;
+        ["lct-e-name", "lct-e-phone", "lct-e-email", "lct-e-topic", "lct-e-message", "lct-e-photo", "lct-status"].forEach(function (id) { show(id, ""); });
+        function check(id, ok, msg) { if (!ok) { show("lct-e-" + id, msg); bad = true; } }
+        check("name", name.length >= 2, "Please enter your name (at least 2 characters).");
+        check("phone", /^[0-9+()\-\s]+$/.test(phone) && (phone.match(/\d/g) || []).length >= 7, "Please enter a phone number with at least 7 digits (digits, spaces and + ( ) - only).");
+        check("email", !email || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email), "That email address does not look right.");
+        check("topic", !!topic, "Please choose a topic.");
+        check("message", message.length >= 10, "Please write at least 10 characters.");
+        check("photo", !photo || ((photo.type || "").indexOf("image/") === 0 && photo.size <= MAX_PHOTO_BYTES), "The attachment must be one image, up to 10 MB.");
+
+        if (bad) return;
+        // Humans never fill the hidden honeypot field; refuse quietly.
+        if (honeypot) { show("lct-status", "Sorry — the message could not be sent. Please try again."); return; }
+        if (!WORKER_URL || WORKER_URL === "REPLACE-WITH-YOUR-WORKER-URL") {
+          show("lct-status", "This form is not connected yet: replace WORKER_URL in the snippet (see the comment at the top of the file).");
+          return;
+        }
+        send.disabled = true;
+        var body, headers = undefined;
+        if (photo) {
+          body = new FormData();
+          body.append("name", name); body.append("phone", phone);
+          body.append("email", email); body.append("topic", topic);
+          body.append("message", message); body.append("website", honeypot);
+          body.append("photo", photo, photo.name);
+        } else {
+          body = JSON.stringify({ name: name, phone: phone, email: email, topic: topic, message: message, website: honeypot });
+          headers = { "Content-Type": "application/json" };
+        }
+        fetch(WORKER_URL, { method: "POST", body: body, headers: headers })
+          .then(function (res) { return res.json(); })
+          .then(function (out) {
+            if (out && out.ok) {
+              val("lct-ref").textContent = out.reference || "";
+              val("lct-form").hidden = true;
+              val("lct-success").hidden = false;
+            } else {
+              show("lct-status", (out && out.error) || "Sorry — sending failed. Please try again.");
+              send.disabled = false;
+            }
+          })
+          .catch(function () {
+            show("lct-status", "Sorry — sending failed. Please check your connection and try again.");
+            send.disabled = false;
+          });
+      });
+    })();
+  </script>
+</section>

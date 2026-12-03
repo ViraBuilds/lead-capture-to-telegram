@@ -1,0 +1,287 @@
+/* ==========================================================================
+   lead-capture-to-telegram — demo page styles
+   One file, no framework, mobile-first. Tested down to 390 px width.
+   ========================================================================== */
+
+[hidden] { display: none !important; }
+
+* { box-sizing: border-box; }
+
+:root {
+  --ink: #1f2933;
+  --muted: #52606d;
+  --line: #cbd2d9;
+  --paper: #ffffff;
+  --wash: #f4f7f8;
+  --brand: #0f766e;
+  --brand-dark: #115e59;
+  --brand-wash: #f0fdfa;
+  --error: #b00020;
+  --error-wash: #fdecef;
+  --error-line: #f1b8c4;
+  --warn-wash: #fff8e1;
+  --warn-line: #e0bd4a;
+  --radius: 10px;
+}
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 16px;
+  line-height: 1.55;
+  color: var(--ink);
+  background: var(--wash);
+}
+
+.page {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 20px 16px 48px;
+}
+
+/* ---- hero --------------------------------------------------------------- */
+
+.hero { padding: 12px 2px 20px; }
+
+.hero-kicker {
+  margin: 0 0 6px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--brand);
+}
+
+.hero h1 {
+  margin: 0 0 10px;
+  font-size: 30px;
+  line-height: 1.15;
+}
+
+.hero-tagline { margin: 0; color: var(--muted); }
+
+/* ---- cards ---------------------------------------------------------------- */
+
+.card {
+  margin: 16px 0;
+  padding: 20px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+@media (min-width: 480px) {
+  .card { padding: 28px; }
+  .hero h1 { font-size: 34px; }
+}
+
+/* ---- fields ---------------------------------------------------------------- */
+
+.field { margin-bottom: 16px; }
+
+.field label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.req { color: var(--muted); font-weight: 400; font-size: 13px; }
+
+.field-hint { margin: 0 0 8px; font-size: 13px; color: var(--muted); }
+
+input[type="text"],
+input[type="tel"],
+input[type="email"],
+select,
+textarea {
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 14px;
+  font: inherit;
+  color: var(--ink);
+  background: #ffffff;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+textarea { min-height: 140px; resize: vertical; }
+
+input[type="file"] {
+  width: 100%;
+  min-height: 48px;
+  font: inherit;
+  color: var(--ink);
+}
+
+input[type="text"]:focus-visible,
+input[type="tel"]:focus-visible,
+input[type="email"]:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+input[type="file"]:focus-visible,
+.btn:focus-visible {
+  outline: 3px solid rgba(15, 118, 110, 0.35);
+  outline-offset: 1px;
+}
+
+[aria-invalid="true"] { border-color: var(--error); }
+
+.field-error { margin: 6px 0 0; font-size: 14px; color: var(--error); overflow-wrap: anywhere; }
+
+.file-name { margin: 8px 0 0; font-size: 14px; color: var(--muted); overflow-wrap: anywhere; }
+
+/* Honeypot: hidden from people with CSS. It is pushed off screen rather than
+   display:none or type="hidden", so naive bots still find and fill it. */
+.honeypot {
+  position: absolute;
+  left: -9999px;
+  top: auto;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+/* ---- buttons and status ---------------------------------------------------- */
+
+.btn {
+  display: block;
+  width: 100%;
+  min-height: 52px;
+  padding: 14px 18px;
+  font: inherit;
+  font-size: 17px;
+  font-weight: 700;
+  color: #ffffff;
+  background: var(--brand);
+  border: 0;
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.btn:hover { background: var(--brand-dark); }
+
+.btn:disabled { opacity: 0.55; cursor: default; }
+
+.btn-secondary {
+  background: transparent;
+  color: var(--brand-dark);
+  border: 2px solid var(--brand);
+}
+
+.btn-secondary:hover { background: var(--brand-wash); }
+
+.form-status {
+  margin: 0 0 14px;
+  padding: 12px 14px;
+  font-size: 14px;
+  color: var(--error);
+  background: var(--error-wash);
+  border: 1px solid var(--error-line);
+  border-radius: 8px;
+}
+
+.privacy-note { margin: 12px 0 0; font-size: 13px; color: var(--muted); text-align: center; }
+
+/* ---- success screen ---------------------------------------------------------- */
+
+.success-check {
+  position: relative;
+  width: 56px;
+  height: 56px;
+  background: var(--brand);
+  border-radius: 50%;
+}
+
+.success-check::after {
+  content: "";
+  position: absolute;
+  left: 20px;
+  top: 13px;
+  width: 13px;
+  height: 24px;
+  border: solid #ffffff;
+  border-width: 0 4px 4px 0;
+  transform: rotate(45deg);
+}
+
+.success h2 { margin: 16px 0 6px; font-size: 24px; }
+
+/* The heading is focused programmatically after a send so screen readers
+   announce it; a visible ring is not wanted on that programmatic focus. */
+.success h2:focus { outline: none; }
+
+.success-body { margin: 0; color: var(--muted); }
+
+.success-summary { margin: 16px 0 0; padding: 0; }
+
+.success-summary > div {
+  display: flex;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+
+.success-summary dt { flex: 0 0 104px; padding-top: 2px; font-size: 14px; color: var(--muted); }
+
+.success-summary dd { flex: 1; margin: 0; overflow-wrap: anywhere; white-space: pre-wrap; }
+
+.reference { font-weight: 700; letter-spacing: 0.05em; }
+
+.demo-note {
+  margin-top: 16px;
+  padding: 14px;
+  font-size: 14px;
+  background: var(--warn-wash);
+  border: 1px solid var(--warn-line);
+  border-radius: 8px;
+}
+
+.demo-note p { margin: 0 0 10px; }
+
+.demo-note pre {
+  margin: 0;
+  padding: 12px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  font-size: 13px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: #ffffff;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+#send-another { margin-top: 18px; }
+
+/* ---- how it works -------------------------------------------------------------- */
+
+.how { margin-top: 28px; }
+
+.how h2 { margin: 0 0 10px; font-size: 22px; }
+
+.how ol { margin: 0; padding-left: 22px; }
+
+.how li { margin-bottom: 10px; }
+
+/* ---- footer ---------------------------------------------------------------------- */
+
+.footer {
+  margin-top: 28px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.footer h2 { margin: 0 0 10px; font-size: 18px; color: var(--ink); }
+
+.footer ul { margin: 0; padding: 0; list-style: none; }
+
+.footer li { margin-bottom: 6px; overflow-wrap: anywhere; }
+
+.footer a { color: var(--brand-dark); }
+
+.footer-note { margin: 14px 0 0; font-size: 13px; }

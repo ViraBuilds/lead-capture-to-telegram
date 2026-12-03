@@ -1,0 +1,10 @@
+name = "lead-capture-to-telegram"
+main = "worker.js"
+compatibility_date = "2026-01-15"
+
+[vars]
+# The browser origin allowed to POST to this Worker, for example
+# "https://www.example.com" (no trailing slash). Keep it as "*" only while
+# testing; set it to your site's origin once live and redeploy with
+# `npx wrangler deploy`, so other sites cannot post to your bot.
+ALLOWED_ORIGIN = "*"
